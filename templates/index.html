@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Tracker</title>
+    <meta name="description" content="A premium interactive dashboard to explore, search, and filter the latest Google Cloud BigQuery release notes.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dark-theme">
+    <!-- Background Blur Blobs for Rich Aesthetics -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="glass-panel main-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database animate-pulse"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span class="sub-logo">Release Notes Tracker</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="last-updated-badge" id="lastUpdatedBadge">
+                    <span class="pulse-dot"></span>
+                    <span class="text">Syncing...</span>
+                </div>
+                <button class="btn btn-secondary btn-icon" id="refreshBtn" title="Refresh Release Notes">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </button>
+                <button class="btn btn-secondary btn-icon" id="themeToggleBtn" title="Toggle Light/Dark Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <section class="stats-dashboard">
+            <div class="stat-card glass-panel count-all">
+                <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Releases</span>
+                    <h2 class="stat-value" id="statTotal">0</h2>
+                </div>
+            </div>
+            <div class="stat-card glass-panel count-feature">
+                <div class="stat-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Features</span>
+                    <h2 class="stat-value" id="statFeatures">0</h2>
+                </div>
+            </div>
+            <div class="stat-card glass-panel count-change">
+                <div class="stat-icon"><i class="fa-solid fa-code-compare"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Changes</span>
+                    <h2 class="stat-value" id="statChanges">0</h2>
+                </div>
+            </div>
+            <div class="stat-card glass-panel count-breaking">
+                <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Breaking / Issues</span>
+                    <h2 class="stat-value" id="statBreaking">0</h2>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Sidebar / Filter Panel -->
+            <aside class="filter-panel glass-panel">
+                <div class="panel-section">
+                    <h3><i class="fa-solid fa-magnifying-glass"></i> Search</h3>
+                    <div class="search-wrapper">
+                        <input type="text" id="searchInput" placeholder="Search keywords, features..." autocomplete="off">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <button class="clear-search-btn" id="clearSearchBtn"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3><i class="fa-solid fa-filter"></i> Category Filters</h3>
+                    <div class="filter-group" id="typeFilters">
+                        <!-- Dynamic filters generated from JS -->
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3><i class="fa-solid fa-sort"></i> Sort Order</h3>
+                    <div class="sort-wrapper">
+                        <select id="sortOrder" class="glass-select">
+                            <option value="desc">Newest First</option>
+                            <option value="asc">Oldest First</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron"></i>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-full reset-filters-btn" id="resetFiltersBtn">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Filters
+                </button>
+            </aside>
+
+            <!-- Release Notes Feed -->
+            <section class="feed-section">
+                <div class="feed-header">
+                    <div class="feed-info-text">
+                        Showing <span id="visibleCount">0</span> of <span id="totalCount">0</span> release updates
+                    </div>
+                    <div class="feed-view-toggles">
+                        <button class="view-toggle-btn active" id="viewGrouped" title="Group by Date">
+                            <i class="fa-solid fa-calendar-days"></i> Grouped
+                        </button>
+                        <button class="view-toggle-btn" id="viewList" title="Show Single Items List">
+                            <i class="fa-solid fa-list"></i> Single Items
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Filter Tags -->
+                <div class="active-tags-container" id="activeTagsContainer"></div>
+
+                <!-- Feed Container -->
+                <div id="feedContainer" class="feed-container">
+                    <!-- Skeleton Loader -->
+                    <div class="skeleton-card glass-panel"></div>
+                    <div class="skeleton-card glass-panel"></div>
+                    <div class="skeleton-card glass-panel"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes Tracker &copy; 2026. Data sourced from <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener">Google Cloud RSS Feed</a>.</p>
+            <p class="tech-stack">Built with <span class="badge flask-badge">Python Flask</span> + <span class="badge js-badge">Vanilla CSS/JS</span></p>
+        </footer>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top glass-panel" id="backToTopBtn" title="Back to Top">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- JS Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
